@@ -1,0 +1,60 @@
+/* FL Indumentaria · bermuda de regalo (10 al 16-dic-2026) · recuadro en la página de COMPRA TERMINADA de Tiendanube.
+   Va en Configuración › Códigos externos › Códigos de conversión › «Página de finalización».
+   Aparece SÓLO si el pedido trae el renglón «Bermuda de regalo» y no está cancelado, hasta el dom 20-dic 23:59. Prueba: ?flber en la dirección. */
+(function () {
+  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '1.0.0';
+  var FIN = Date.parse('2026-12-21T00:00:00-03:00'), PRUEBA = /[?&]flber\b/.test(location.search);
+  if (!/\/checkout\//.test(location.pathname) || (Date.now() >= FIN && !PRUEBA)) return;
+  var BO = '#6E120C', CR = '#F2EDE4', RJ = '#E3311D';
+  function url(s) { return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')) + '")'; }
+  var GUIR = (function () {
+    var col = ['#FF4A2E', '#FFC24A', '#46C27A', '#FFF1C9'], xs = [36, 84, 156, 204], f = '';
+    for (var i = 0; i < 4; i++) { var x = xs[i], y = 13;
+      f += '<circle cx="' + x + '" cy="' + (y + 12) + '" r="11" fill="' + col[i] + '" fill-opacity=".3"/><rect x="' + (x - 2.5) + '" y="' + (y - 1) + '" width="5" height="6" rx="1" fill="#2B2A26"/>' +
+        '<path d="M' + x + ' ' + (y + 4) + 'C' + (x + 6) + ' ' + (y + 6) + ' ' + (x + 6) + ' ' + (y + 15) + ' ' + x + ' ' + (y + 20) + 'C' + (x - 6) + ' ' + (y + 15) + ' ' + (x - 6) + ' ' + (y + 6) + ' ' + x + ' ' + (y + 4) + 'Z" fill="' + col[i] + '"/>'; }
+    return url('<svg width="240" height="44" viewBox="0 0 240 44"><path d="M0 3Q60 27 120 3Q180 27 240 3" stroke="#1A0503" stroke-width="2" fill="none"/>' + f + '</svg>');
+  })();
+  var CAJA = '<svg viewBox="0 0 200 190" width="100%" aria-hidden="true"><ellipse cx="100" cy="180" rx="78" ry="8" fill="#000" opacity=".28"/>' +
+    '<rect x="30" y="80" width="140" height="98" fill="' + CR + '"/><rect x="30" y="80" width="140" height="10" fill="#C9A47E" opacity=".45"/><rect x="87" y="80" width="26" height="98" fill="' + RJ + '"/>' +
+    '<g class="flgt"><rect x="20" y="52" width="160" height="32" rx="3" fill="#FFFDF4"/><rect x="87" y="52" width="26" height="32" fill="#FF4A2E"/>' +
+    '<path d="M100 52C78 8 34 14 42 38C47 54 80 54 100 52ZM100 52C122 8 166 14 158 38C153 54 120 54 100 52Z" fill="none" stroke="' + RJ + '" stroke-width="11" stroke-linejoin="round"/><circle cx="100" cy="50" r="10" fill="#FF4A2E"/></g></svg>';
+  var CSS = '#flgr{box-sizing:border-box;position:relative;width:100%;margin:14px 0 22px;padding:52px 22px 26px;border-radius:6px;color:' + CR + ';font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;overflow:hidden;' +
+    'background:' + GUIR + ' 50% 0/196px 36px repeat-x,radial-gradient(rgba(242,237,228,.28) 1.4px,transparent 1.8px) 0 0/18px 18px,radial-gradient(120% 120% at 50% 0,#8E1D14 0,' + BO + ' 55%,#520A06 100%)}' +
+    '#flgr *{box-sizing:border-box}#flgr .c{width:118px;margin:0 auto 6px}#flgr .flgt{transform-origin:100px 84px;animation:flgt 4s ease-in-out infinite}' +
+    '@keyframes flgt{0%,62%,100%{transform:none}68%{transform:translateY(-9px) rotate(-5deg)}76%{transform:translateY(-9px) rotate(4deg)}84%{transform:none}}' +
+    '#flgr h2{margin:0;font:400 38px/1.06 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:' + CR + '}' +
+    '#flgr p{margin:10px auto 0;max-width:430px;font-size:17px;line-height:1.42;font-weight:600;color:' + CR + '}' +
+    '#flgr a{display:block;max-width:360px;margin:18px auto 0;padding:17px 18px;border-radius:5px;background:' + RJ + ';color:#fff;font-size:18px;line-height:1.2;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.35)}' +
+    '#flgr a:hover,#flgr a:focus-visible{background:#FF4A2E}#flgr a:focus-visible{outline:3px solid #FFF1C9;outline-offset:3px}#flgr small{display:block;margin:14px auto 0;max-width:430px;font-size:14px;line-height:1.4;color:' + CR + ';opacity:.92}' +
+    '@media(min-width:768px){#flgr{display:grid;grid-template-columns:190px 1fr;column-gap:34px;align-items:center;text-align:left;padding:58px 44px 34px}#flgr .c{width:100%;margin:0}#flgr h2{font-size:50px}#flgr p,#flgr small{margin-left:0;max-width:600px}#flgr a{display:inline-block;max-width:none;padding:17px 38px}}' +
+    '@media(prefers-reduced-motion:reduce){#flgr .flgt{animation:none}}';
+  function datos() {
+    var t = d.body ? d.body.textContent : '', m = /Orden:?\s*(?:N[°º]\s*)?#\s*(\d{3,9})/i.exec(t) || /#\s*(\d{3,9})/.exec(d.title || '');
+    var filas = [].map.call(d.querySelectorAll('[id^="cart-details"],.table-product-name,[class*="product-name"]'), function (e) { return e.textContent; }).join(' ');
+    return { n: m && m[1], si: /bermuda de regalo/i.test(filas), no: /pedido cancelado/i.test(t) };
+  }
+  function donde() {   // arriba de todo: antes del mensaje de agradecimiento, debajo de «Orden: #…»
+    var x, r = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+    while ((x = r.nextNode())) if (/Orden:?\s*#?\s*\d*/i.test(x.nodeValue) && /^\s*Orden/i.test(x.nodeValue)) {
+      var e = x.parentElement; if (!e.getClientRects().length) continue;
+      var tope = e; while (tope.parentElement && tope.parentElement !== d.body && tope.parentElement.textContent.replace(/\s+/g, '').length <= 22) tope = tope.parentElement;
+      return tope;
+    }
+    return null;
+  }
+  function poner() {
+    if (d.getElementById('flgr')) return true;
+    var o = datos(); if (!o.n || !(PRUEBA || (o.si && !o.no))) return false;
+    var a = donde(); if (!a) return false;
+    if (!d.getElementById('flgr-css')) {
+      var s = d.createElement('style'); s.id = 'flgr-css'; s.textContent = CSS; d.head.appendChild(s);
+      var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Anton&display=swap'; d.head.appendChild(l);
+    }
+    var b = d.createElement('section'); b.id = 'flgr'; b.setAttribute('aria-label', 'Tu bermuda de regalo');
+    b.innerHTML = '<div class="c">' + CAJA + '</div><div><h2>Te ganaste una bermuda de regalo</h2><p>Elegí ahora el modelo y el talle. Tu pedido sale apenas la elijas.</p>' +
+      '<a href="https://fl-regalo.vercel.app/?orden=' + o.n + '" target="_blank" rel="noopener">Elegir mi bermuda</a><small>Tu número de orden es ' + o.n + '. Tenés tiempo hasta el domingo 20 de diciembre.</small></div>';
+    a.parentNode.insertBefore(b, a.nextSibling); return true;
+  }
+  var veces = 0, t = setInterval(function () { try { poner(); } catch (e) { w.__flGraciasErr = String(e); } if (++veces > 90) clearInterval(t); }, 500);   // 45 s: la página se rearma sola al cargar
+  try { poner(); } catch (e) { w.__flGraciasErr = String(e); }
+})();
