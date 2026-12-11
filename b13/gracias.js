@@ -1,7 +1,7 @@
 /* FL Indumentaria · bermuda de regalo (10 al 16-dic-2026) · recuadro en la página de COMPRA TERMINADA de Tiendanube.
    Va en Configuración › Códigos externos › Códigos de conversión › «Página de finalización».
    Aparece SÓLO si el pedido trae el renglón «Bermuda de regalo» y no está cancelado, hasta el dom 20-dic 23:59. Prueba: ?flber en la dirección.
-   11-dic: sin el pago acreditado NO se elige → con el pago en espera el recuadro avisa, sin botón. */
+   11-dic: sin el pago acreditado NO se elige → con el pago en espera el recuadro explica los pasos (transferencia, comprobante, link) y el botón es para mandar el comprobante. */
 (function () {
   var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '1.2.0';
   var FIN = Date.parse('2026-12-21T00:00:00-03:00'), PRUEBA = /[?&]flber\b/.test(location.search);
@@ -25,15 +25,22 @@
     '@keyframes flgt{0%,62%,100%{transform:none}68%{transform:translateY(-9px) rotate(-5deg)}76%{transform:translateY(-9px) rotate(4deg)}84%{transform:none}}' +
     '#flgr h2{margin:0;font:400 38px/1.06 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:' + CR + '}' +
     '#flgr p{margin:10px auto 0;max-width:430px;font-size:17px;line-height:1.42;font-weight:600;color:' + CR + '}' +
+    '#flgr ol{margin:8px auto 0;padding:0 0 0 22px;max-width:430px;text-align:left;font-size:16px;line-height:1.4;font-weight:500;color:' + CR + '}#flgr li{margin:4px 0;padding-left:3px}' +
     '#flgr a{display:block;max-width:360px;margin:18px auto 0;padding:17px 18px;border-radius:5px;background:' + RJ + ';color:#fff;font-size:18px;line-height:1.2;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.35)}' +
     '#flgr a:hover,#flgr a:focus-visible{background:#FF4A2E}#flgr a:focus-visible{outline:3px solid #FFF1C9;outline-offset:3px}#flgr small{display:block;margin:14px auto 0;max-width:430px;font-size:14px;line-height:1.4;color:' + CR + ';opacity:.92}' +
-    '@media(max-width:767px){#flgr.esp{padding:46px 18px 20px}#flgr.esp .c{display:none}#flgr.esp h2{font-size:33px}#flgr.esp p{margin-top:7px;font-size:15px}#flgr.esp a{margin-top:13px;padding:15px}#flgr.esp small{display:none}}' +
-    '@media(min-width:768px){#flgr{display:grid;grid-template-columns:190px 1fr;column-gap:34px;align-items:center;text-align:left;padding:58px 44px 34px}#flgr .c{width:100%;margin:0}#flgr h2{font-size:50px}#flgr p,#flgr small{margin-left:0;max-width:600px}#flgr a{display:inline-block;max-width:none;padding:17px 38px}}' +
+    '@media(max-width:767px){#flgr.esp{padding:46px 18px 20px}#flgr.esp .c{display:none}#flgr.esp ol{font-size:15px;margin-top:6px}#flgr.esp h2{font-size:33px}#flgr.esp p{margin-top:7px;font-size:15px}#flgr.esp a{margin-top:13px;padding:15px}#flgr.esp small{display:none}}' +
+    '@media(min-width:768px){#flgr{display:grid;grid-template-columns:190px 1fr;column-gap:34px;align-items:center;text-align:left;padding:58px 44px 34px}#flgr .c{width:100%;margin:0}#flgr h2{font-size:50px}#flgr p,#flgr small,#flgr ol{margin-left:0;max-width:600px}#flgr a{display:inline-block;max-width:none;padding:17px 38px}}' +
     '@media(prefers-reduced-motion:reduce){#flgr .flgt{animation:none}}';
-  var TXPEND = 'Cuando se acredite tu pago te mandamos el link para elegir el modelo y el talle.', TXESP = TXPEND + ' Los datos para transferir están más abajo.';
-  function espera(b, o) {   // sin pago no hay nada para elegir: se va el botón y queda el aviso
-    b.className = o.esp ? 'esp' : 'pend'; b.querySelector('p').textContent = o.esp ? TXESP : TXPEND;
-    [].forEach.call(b.querySelectorAll('a,small'), function (e) { e.parentNode.removeChild(e); });
+  var WA = 'https://wa.me/5491131205269?text=';
+  function espera(b, o) {   // sin pago no hay nada para elegir: en vez del botón de elegir, los pasos y el del comprobante
+    b.className = o.esp ? 'esp' : 'pend';
+    b.querySelector('p').textContent = 'Para elegirla, tu compra tiene que estar paga:';
+    var l = d.createElement('ol'), a = b.querySelector('a'), sm = b.querySelector('small');
+    ['Hacé la transferencia' + (o.esp ? ' (los datos están más abajo).' : '.'), 'Mandanos el comprobante por WhatsApp.', 'Aprobamos tu orden y te pasamos por WhatsApp el link para elegir el modelo y el talle.'].forEach(function (x) {
+      var li = d.createElement('li'); li.textContent = x; l.appendChild(li); });
+    a.parentNode.insertBefore(l, a); a.textContent = 'Enviar el comprobante';
+    a.href = WA + encodeURIComponent('Hola! Te mando el comprobante de la transferencia de mi orden #' + o.n + '.');
+    if (sm) sm.parentNode.removeChild(sm);
   }
   function datos() {
     var t = d.body ? d.body.textContent : '', m = /Orden:?\s*(?:N[°º]\s*)?#\s*(\d{3,9})/i.exec(t) || /#\s*(\d{3,9})/.exec(d.title || '');
@@ -51,7 +58,7 @@
   }
   function poner() {
     var o = datos(), ya = d.getElementById('flgr');
-    if (ya) { if (o.pend && ya.className !== 'esp') espera(ya, o); return true; }   // el aviso de pago puede cargar después
+    if (ya) { if (o.pend && !ya.className) espera(ya, o); return true; }   // el aviso de pago puede cargar después
     if (!o.n || !(PRUEBA || (o.si && !o.no))) return false;
     var a = donde(); if (!a) return false;
     if (!d.getElementById('flgr-css')) {
