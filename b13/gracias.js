@@ -1,8 +1,9 @@
 /* FL Indumentaria · bermuda de regalo (10 al 16-dic-2026) · recuadro en la página de COMPRA TERMINADA de Tiendanube.
    Va en Configuración › Códigos externos › Códigos de conversión › «Página de finalización».
-   Aparece SÓLO si el pedido trae el renglón «Bermuda de regalo» y no está cancelado, hasta el dom 20-dic 23:59. Prueba: ?flber en la dirección. */
+   Aparece SÓLO si el pedido trae el renglón «Bermuda de regalo» y no está cancelado, hasta el dom 20-dic 23:59. Prueba: ?flber en la dirección.
+   11-dic: sin el pago acreditado NO se elige → con el pago en espera el recuadro avisa, sin botón. */
 (function () {
-  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '1.1.1';
+  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '1.2.0';
   var FIN = Date.parse('2026-12-21T00:00:00-03:00'), PRUEBA = /[?&]flber\b/.test(location.search);
   if (!/\/checkout\//.test(location.pathname) || (Date.now() >= FIN && !PRUEBA)) return;
   var BO = '#6E120C', CR = '#F2EDE4', RJ = '#E3311D';
@@ -29,11 +30,15 @@
     '@media(max-width:767px){#flgr.esp{padding:46px 18px 20px}#flgr.esp .c{display:none}#flgr.esp h2{font-size:33px}#flgr.esp p{margin-top:7px;font-size:15px}#flgr.esp a{margin-top:13px;padding:15px}#flgr.esp small{display:none}}' +
     '@media(min-width:768px){#flgr{display:grid;grid-template-columns:190px 1fr;column-gap:34px;align-items:center;text-align:left;padding:58px 44px 34px}#flgr .c{width:100%;margin:0}#flgr h2{font-size:50px}#flgr p,#flgr small{margin-left:0;max-width:600px}#flgr a{display:inline-block;max-width:none;padding:17px 38px}}' +
     '@media(prefers-reduced-motion:reduce){#flgr .flgt{animation:none}}';
-  var TXESP = 'Elegí el modelo y el talle acá. Los datos para transferir están más abajo.';
+  var TXPEND = 'Cuando se acredite tu pago te mandamos el link para elegir el modelo y el talle.', TXESP = TXPEND + ' Los datos para transferir están más abajo.';
+  function espera(b, o) {   // sin pago no hay nada para elegir: se va el botón y queda el aviso
+    b.className = o.esp ? 'esp' : 'pend'; b.querySelector('p').textContent = o.esp ? TXESP : TXPEND;
+    [].forEach.call(b.querySelectorAll('a,small'), function (e) { e.parentNode.removeChild(e); });
+  }
   function datos() {
     var t = d.body ? d.body.textContent : '', m = /Orden:?\s*(?:N[°º]\s*)?#\s*(\d{3,9})/i.exec(t) || /#\s*(\d{3,9})/.exec(d.title || '');
     var filas = [].map.call(d.querySelectorAll('[id^="cart-details"],.table-product-name,[class*="product-name"]'), function (e) { return e.textContent; }).join(' ');
-    return { n: m && m[1], si: /bermuda de regalo/i.test(filas), no: /pedido cancelado/i.test(t), esp: /en espera de pago/i.test(t) && /cvu|cbu|alias|transferencia/i.test(t) };
+    return { n: m && m[1], si: /bermuda de regalo/i.test(filas), no: /pedido cancelado/i.test(t), pend: /en espera de pago/i.test(t), esp: /en espera de pago/i.test(t) && /cvu|cbu|alias|transferencia/i.test(t) };
   }
   function donde() {   // arriba de todo: antes del mensaje de agradecimiento, debajo de «Orden: #…»
     var x, r = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
@@ -46,16 +51,17 @@
   }
   function poner() {
     var o = datos(), ya = d.getElementById('flgr');
-    if (ya) { if (o.esp && ya.className !== 'esp') { ya.className = 'esp'; ya.querySelector('p').textContent = TXESP; } return true; }   // el aviso de pago puede cargar después
+    if (ya) { if (o.pend && ya.className !== 'esp') espera(ya, o); return true; }   // el aviso de pago puede cargar después
     if (!o.n || !(PRUEBA || (o.si && !o.no))) return false;
     var a = donde(); if (!a) return false;
     if (!d.getElementById('flgr-css')) {
       var s = d.createElement('style'); s.id = 'flgr-css'; s.textContent = CSS; d.head.appendChild(s);
       var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Anton&display=swap'; d.head.appendChild(l);
     }
-    var b = d.createElement('section'); b.id = 'flgr'; if (o.esp) b.className = 'esp'; b.setAttribute('aria-label', 'Tu bermuda de regalo');
-    b.innerHTML = '<div class="c">' + CAJA + '</div><div><h2>Te ganaste una bermuda de regalo</h2><p>' + (o.esp ? TXESP : 'Elegí ahora el modelo y el talle. Tu pedido sale apenas la elijas.') + '</p>' +
+    var b = d.createElement('section'); b.id = 'flgr'; b.setAttribute('aria-label', 'Tu bermuda de regalo');
+    b.innerHTML = '<div class="c">' + CAJA + '</div><div><h2>Te ganaste una bermuda de regalo</h2><p>Elegí ahora el modelo y el talle. Tu pedido sale apenas la elijas.</p>' +
       '<a href="https://fl-regalo.vercel.app/?orden=' + o.n + '" target="_blank" rel="noopener">Elegir mi bermuda</a><small>Tu número de orden es ' + o.n + '. Tenés tiempo hasta el domingo 20 de diciembre.</small></div>';
+    if (o.pend) espera(b, o);
     a.parentNode.insertBefore(b, a.nextSibling); return true;
   }
   var veces = 0, t = setInterval(function () { try { poner(); } catch (e) { w.__flGraciasErr = String(e); } if (++veces > 90) clearInterval(t); }, 500);   // 45 s: la página se rearma sola al cargar
