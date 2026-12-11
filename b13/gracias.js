@@ -40,12 +40,13 @@
       var li = d.createElement('li'); li.textContent = x; l.appendChild(li); });
     a.parentNode.insertBefore(l, a); a.textContent = 'Enviar el comprobante';
     a.href = WA + encodeURIComponent('Hola! Te mando el comprobante de la transferencia de mi orden #' + o.n + '.');
-    if (sm) sm.parentNode.removeChild(sm);
+    if (sm && o.esp) sm.parentNode.removeChild(sm);   // transferencia: el recuadro queda bajo, no tapa los datos
+    else if (sm) sm.textContent = 'Si pagás en efectivo al recibir, te pasamos el link por WhatsApp cuando confirmemos tu pedido.';
   }
   function datos() {
     var t = d.body ? d.body.textContent : '', m = /Orden:?\s*(?:N[°º]\s*)?#\s*(\d{3,9})/i.exec(t) || /#\s*(\d{3,9})/.exec(d.title || '');
     var filas = [].map.call(d.querySelectorAll('[id^="cart-details"],.table-product-name,[class*="product-name"]'), function (e) { return e.textContent; }).join(' ');
-    return { n: m && m[1], si: /bermuda de regalo/i.test(filas), no: /pedido cancelado/i.test(t), pend: /en espera de pago/i.test(t), esp: /en espera de pago/i.test(t) && /cvu|cbu|alias|transferencia/i.test(t) };
+    return { n: m && m[1], si: /bermuda de regalo/i.test(filas), no: /pedido cancelado/i.test(t), pend: /en espera de pago/i.test(t), esp: /en espera de pago/i.test(t) && /cvu|cbu|alias|transferencia/i.test(t) && !/contraentrega/i.test(t) };
   }
   function donde() {   // arriba de todo: antes del mensaje de agradecimiento, debajo de «Orden: #…»
     var x, r = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
