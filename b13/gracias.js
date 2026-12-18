@@ -4,7 +4,7 @@
    · Si no, del jue 17-dic 00:00 al dom 27-dic 23:59: le pregunta al servidor de la caja (fl-caja.vercel.app) si esta compra tiene caja y muestra
      el botón con el link que ya reconoce la compra. Si la página está apagada, no aparece. Prueba: ?flcaja (y ?flcaja=espera) */
 (function () {
-  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '2.0.1';
+  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '2.0.2';
   var FIN = Date.parse('2026-12-21T00:00:00-03:00'), PRUEBA = /[?&]flber\b/.test(location.search);
   var CAJA_DE = Date.parse('2026-12-17T00:00:00-03:00'), CAJA_A = Date.parse('2026-12-28T00:00:00-03:00'), SITIO = 'https://fl-caja.vercel.app', PC = /[?&]flcaja(=espera)?(&|$)/.exec(location.search);
   var LL = /\/success\/(\d{1,15})\/([0-9a-f]{40})(?![0-9a-z])/i.exec(location.pathname), EST = PC ? (PC[1] ? 'sin_pagar' : 'ok') : '', PEDI = 0, OTRA = 0;
@@ -73,7 +73,7 @@
     var sp = EST === 'sin_pagar', ab = EST === 'abierta', ne = EST === 'neutro';
     b.setAttribute('data-e', EST); b.className = sp ? (o.esp ? 'esp' : 'pend') : '';
     b.innerHTML = '<div class="c">' + CAJA + '</div><div><h2>' + (ab ? 'Ya abriste tu caja navideña' : ne ? 'Caja navideña' : 'Tenés una caja navideña') + '</h2><p>' +
-      (sp ? 'Para abrirla, tu compra tiene que estar paga:' : ab ? 'Podés volver a ver tu regalo o corregir tus talles cuando quieras.' : ne ? 'Si tu compra es de $75.000 o más y ya está paga, abrila y descubrí qué regalo te llevás.' : 'Abrila y descubrí qué regalo te llevás. Ya reconocimos tu compra: no tenés que escribir ningún dato.') + '</p>' +
+      (sp ? 'Para abrirla, tu compra tiene que estar paga:' : ab ? 'Podés volver a ver tu regalo o corregir tus talles cuando quieras.' : ne ? 'Si tu compra es de $50.000 o más y ya está paga, abrila y descubrí qué regalo te llevás.' : 'Abrila y descubrí qué regalo te llevás. Ya reconocimos tu compra: no tenés que escribir ningún dato.') + '</p>' +
       (sp ? '<ol><li>Hacé la transferencia' + (o.esp ? ' (los datos están más abajo).' : '.') + '</li><li>Mandanos el comprobante por WhatsApp.</li><li>Aprobamos tu orden y te mandamos por WhatsApp el link para abrirla.</li></ol>' : '') +
       '<a target="_blank" rel="noopener">' + (sp ? 'Enviar el comprobante' : ab ? 'Ver mi regalo' : 'Abrir mi caja navideña') + '</a>' +
       (sp && o.esp ? '' : '<small>' + (sp ? 'Si pagás en efectivo al recibir, te mandamos el link por WhatsApp cuando confirmemos tu pedido.' : 'Una caja por cliente. Abrila antes de que salga tu pedido, porque el regalo viaja adentro.') + '</small>') + '</div>';
