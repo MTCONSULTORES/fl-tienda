@@ -1,15 +1,16 @@
-/* FL Indumentaria · recuadro en la página de COMPRA TERMINADA de Tiendanube · bermuda de regalo (compras del 10 al 16-dic-2026) y CAJA SORPRESA (17 al 25-dic).
+/* FL Indumentaria · recuadro en la página de COMPRA TERMINADA de Tiendanube · bermuda de regalo (compras del 10 al 16-dic-2026 y VUELTA del 19 al 23-dic) y CAJA SORPRESA (17 al 19-dic).
+   2.1.0 (19-dic): la bermuda de la segunda vuelta (pedidos desde la #12982) tiene hasta el dom 27-dic 23:59; la de la primera, como antes, hasta el dom 20.
    Va en Configuración › Códigos externos › Códigos de conversión › «Página de finalización» y «Página de seguimiento».
-   · Pedido con el renglón «Bermuda de regalo»: el recuadro de siempre, hasta el dom 20-dic 23:59. Prueba: ?flber
+   · Pedido con el renglón «Bermuda de regalo»: el recuadro de siempre, hasta el dom 20-dic 23:59 (1.ª vuelta) o el dom 27-dic 23:59 (2.ª vuelta, desde la #12982). Prueba: ?flber
    · Si no, del jue 17-dic 00:00 al dom 27-dic 23:59: le pregunta al servidor de la caja (fl-caja.vercel.app) si esta compra tiene caja y muestra
      el botón con el link que ya reconoce la compra. Si la página está apagada, no aparece. Prueba: ?flcaja (y ?flcaja=espera) */
 (function () {
-  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '2.0.3';
-  var FIN = Date.parse('2026-12-21T00:00:00-03:00'), PRUEBA = /[?&]flber\b/.test(location.search);
+  var w = window, d = document; if (w.__flGracias) return; w.__flGracias = '2.1.0';
+  var FIN = Date.parse('2026-12-21T00:00:00-03:00'), FIN2 = Date.parse('2026-12-28T00:00:00-03:00'), DESDE2 = 12982, PRUEBA = /[?&]flber\b/.test(location.search);
   var CAJA_DE = Date.parse('2026-12-17T00:00:00-03:00'), CAJA_A = Date.parse('2026-12-28T00:00:00-03:00'), SITIO = 'https://fl-caja.vercel.app', PC = /[?&]flcaja(=espera)?(&|$)/.exec(location.search);
   var LL = /\/success\/(\d{1,15})\/([0-9a-f]{40})(?![0-9a-z])/i.exec(location.pathname), EST = PC ? (PC[1] ? 'sin_pagar' : 'ok') : '', PEDI = 0, OTRA = 0;
   if (!/\/checkout\//.test(location.pathname)) return;
-  var deBermuda = function () { return Date.now() < FIN || PRUEBA; }, deCaja = function () { return !PRUEBA && (PC || (Date.now() >= CAJA_DE && Date.now() < CAJA_A)); };
+  var deBermuda = function () { return Date.now() < FIN2 || PRUEBA; }, deCaja = function () { return !PRUEBA && (PC || (Date.now() >= CAJA_DE && Date.now() < CAJA_A)); };
   if (!deBermuda() && !deCaja()) return;
   var BO = '#6E120C', CR = '#F2EDE4', RJ = '#E3311D';
   function url(s) { return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')) + '")'; }
@@ -97,11 +98,12 @@
     if (!deBermuda()) return;
     if (ya) { if (o.pend && !ya.className) espera(ya, o); return true; }   // el aviso de pago puede cargar después
     if (!o.n || !(PRUEBA || (o.si && !o.no))) return false;
+    var r2 = PRUEBA || +o.n >= DESDE2; if (Date.now() >= (r2 ? FIN2 : FIN) && !PRUEBA) return false;   // 1.ª vuelta: hasta el dom 20; 2.ª: hasta el dom 27
     var a = donde(); if (!a) return false;
     estilo();
     var b = d.createElement('section'); b.id = 'flgr'; b.setAttribute('aria-label', 'Tu bermuda de regalo');
     b.innerHTML = '<div class="c">' + CAJA + '</div><div><h2>Te ganaste una bermuda de regalo</h2><p>Elegí ahora el modelo y el talle. Tu pedido sale apenas la elijas.</p>' +
-      '<a href="https://fl-regalo.vercel.app/?orden=' + o.n + '" target="_blank" rel="noopener">Elegir mi bermuda</a><small>Tu número de orden es ' + o.n + '. Tenés tiempo hasta el domingo 20 de diciembre.</small></div>';
+      '<a href="https://fl-regalo.vercel.app/?orden=' + o.n + '" target="_blank" rel="noopener">Elegir mi bermuda</a><small>Tu número de orden es ' + o.n + '. Tenés tiempo hasta el ' + (r2 ? 'domingo 27' : 'domingo 20') + ' de diciembre.</small></div>';
     if (o.pend) espera(b, o);
     a.parentNode.insertBefore(b, a.nextSibling); return true;
   }
