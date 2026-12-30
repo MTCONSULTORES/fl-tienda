@@ -4,10 +4,11 @@
    Pedido de Facundo: nada de carteles; sólo lo ve quien puso un código postal de CABA. Va pegado al final de b15/compra-facil.js.
    mié 30 09:00 → sáb 2 00:00 (se apaga solo). Fuera de CABA el reloj de la ficha NO aparece (queda la fecha de la calculadora).
    CABA: mié 30 desde las 9 «te llega MAÑANA» · jue 31 antes de las 9, el reloj de siempre («HOY») · después, «el LUNES 4».
+   Franja crema «CABA · Comprá hoy y te llega mañana 31» pegada al menú en toda la tienda (opción C que eligió Facundo): se va sola el jue 31 00:00.
    ?flmotohora=2026-12-31T10:00 lo prueba en otra hora. */
 (function (w, d) {
   if (w.FLM31) return;
-  var P = w.FLM31 = { v: '1.0.0', err: [] }, H = d.documentElement, D = 0, tic;
+  var P = w.FLM31 = { v: '1.1.0', err: [] }, H = d.documentElement, D = 0, tic;
   function ar(dia, h) { return Date.UTC(2026, 11, dia, h + 3); }
   var A = ar(30, 9), B = ar(31, 0), C = ar(31, 9), Z = ar(33, 0);
   var m = /[?&]flmotohora=([^&#]+)/.exec(w.location.search);
@@ -21,13 +22,23 @@
     s.textContent = 'html.flm31:not(.flm31-ok) #flmoto[role="status"]{display:none!important}' +
       '#flm31{margin:6px 0 16px;border:1.5px solid #111;border-radius:6px;background:#fff;color:#111;display:flex;align-items:center;gap:11px;padding:11px 12px;font-family:inherit;font-size:13.5px;line-height:1.35}' +
       '#flm31 i{flex:0 0 46px;height:46px;box-sizing:border-box;padding-bottom:6px;border-radius:50%;background:#FFD400;display:flex;align-items:center;justify-content:center;font-size:30px;font-style:normal;line-height:1;overflow:hidden}' +
+      '#flf31{height:31px;display:flex;align-items:center;justify-content:center;background:#F2EDE4;color:#0b0b0b;font-family:"Plus Jakarta Sans",inherit;font-size:13.5px;line-height:1;font-weight:500;letter-spacing:0;white-space:nowrap;overflow:hidden}#flf31 b{font-weight:800}#flf31 .k{font:700 11.5px/1 "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#E3311D}#flf31 i{width:7px;height:7px;background:#E3311D;margin:0 11px}@media (max-width:350px){#flf31{font-size:12px}#flf31 i{margin:0 7px}}@media (min-width:768px){#flf31{height:36px;font-size:15.5px}}' +
       '#flm31 b{font-weight:800}#flm31 small{display:block;color:#555;font-size:11.5px;margin-top:3px}';
     (d.head || H).appendChild(s);
+  }
+  function franja(si) {
+    var e = d.getElementById('flf31'), h = d.querySelector('header.js-head-main'), c;
+    if (!si) { if (e) e.parentNode.removeChild(e); return; }
+    if (!h) return;
+    if (!e) { e = d.createElement('div'); e.id = 'flf31'; e.setAttribute('role', 'note'); e.innerHTML = '<span class="k">CABA</span><i></i><span>Comprá hoy y <b>te llega mañana 31</b></span>'; }
+    c = d.getElementById('flb1cat');   // en la compu la fila de categorías puede llegar después: la franja va siempre abajo
+    if (e.parentNode !== h || (c && c.parentNode === h && c.compareDocumentPosition(e) & 2)) h.appendChild(e);
   }
   function paso() {
     var t = ya(), act = t >= A && t < Z, v, e, l, i, x, q = '', cp, h;
     try {
       if (act) css();
+      franja(t >= A && t < B);
       clase('flm31', act);
       v = d.getElementById('flmoto'); e = d.getElementById('flm31');
       if (act && v && !v.hidden && v.getAttribute('role') === 'status') {
