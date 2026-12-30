@@ -61,3 +61,15 @@
   }
   tic = setInterval(paso, 400); paso();
 })(window, document);
+
+/* FL · 30-dic-2026: Lucas de vacaciones. Todo link de WhatsApp que quede con su número pasa al de Facundo.
+   Para volver atrás: sacar este bloque de b15 y volver a poner el número en Tiendanube (Información de contacto y Botón de WhatsApp). */
+(function (w, d) {
+  if (w.FLWA) return;
+  var V = '1140350118', N = '1131205269', P = w.FLWA = { v: '1.0.0', n: 0 }, k = 0, tic;
+  function uno(a) { var h = a.getAttribute('href') || ''; if (h.indexOf(V) >= 0) { a.setAttribute('href', h.split(V).join(N)); P.n++; } }
+  function todos() { try { var l = d.querySelectorAll('a[href*="' + V + '"]'), i; for (i = 0; i < l.length; i++) uno(l[i]); } catch (e) {} if (++k > 40) clearInterval(tic); }
+  function toque(e) { var a = e.target; while (a && a.nodeName !== 'A') a = a.parentNode; if (a && a.getAttribute) uno(a); }
+  d.addEventListener('click', toque, true); d.addEventListener('touchstart', toque, { capture: true, passive: true });
+  tic = setInterval(todos, 1000); todos();
+})(window, document);
